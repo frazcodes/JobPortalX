@@ -1,11 +1,22 @@
+import hashlib, secrets
 from fastapi import HTTPException, status
-from passlib.context import CryptContext
 from database import Database
 from models.user import UserModel, UserCreate, UserResponse
 from datetime import datetime
 from bson import ObjectId
 
-pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+def _hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000)
+    return f"{salt}${key.hex()}"
+
+def _verify_password(password: str, stored: str) -> bool:
+    try:
+        salt, key_hex = stored.split("$", 1)
+        key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000)
+        return key.hex() == key_hex
+    except Exception:
+        return False
 
 class AuthController:
     @staticmethod
@@ -19,7 +30,7 @@ class AuthController:
                 detail="Email already registered"
             )
         
-        hashed_password = pwd_context.hash(user_data.password)
+        hashed_password = _hash_password(user_data.password)
         
         user_dict = user_data.dict()
         user_dict["password"] = hashed_password
@@ -55,7 +66,7 @@ class AuthController:
         db = Database.get_db()
         
         user = await db.users.find_one({"email": email})
-        if not user or not pwd_context.verify(password, user["password"]):
+        if not user or not _verify_password(password, user["password"]):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid email or password"

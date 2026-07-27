@@ -1,11 +1,14 @@
+import hashlib, secrets
 from fastapi import HTTPException, status
 from database import Database
 from models.user import UserResponse
 from datetime import datetime
 from bson import ObjectId
-from passlib.context import CryptContext
 
-pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+def _hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000)
+    return f"{salt}${key.hex()}"
 
 class AdminController:
     @staticmethod
@@ -14,7 +17,7 @@ class AdminController:
         existing = await db.users.find_one({"role": "admin"})
         if existing:
             return {"message": "Admin already exists", "email": existing["email"]}
-        hashed = pwd_context.hash("admin123")
+        hashed = _hash_password("admin123")
         admin = {
             "email": "admin@jobportal.com",
             "password": hashed,
