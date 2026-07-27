@@ -12,13 +12,20 @@ def _hash_password(password: str) -> str:
 
 def _verify_password(password: str, stored: str) -> bool:
     try:
-        if "$" in stored and not stored.startswith("$"):
-            salt, key_hex = stored.split("$", 1)
-            key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000)
-            return key.hex() == key_hex
-        else:
-            from passlib.hash import pbkdf2_sha256 as verifier
-            return verifier.verify(password, stored)
+        if stored.startswith("$"):
+            parts = stored.split("$")
+            if len(parts) >= 5 and parts[1] == "pbkdf2-sha256":
+                rounds = int(parts[2])
+                salt = parts[3]
+                raw = parts[4]
+                import base64
+                key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), rounds)
+                expected = base64.b64decode(raw.encode())
+                return key == expected
+            return False
+        salt, key_hex = stored.split("$", 1)
+        key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000)
+        return key.hex() == key_hex
     except Exception:
         return False
 
