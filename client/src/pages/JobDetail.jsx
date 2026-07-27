@@ -4,8 +4,8 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useDropzone } from 'react-dropzone';
 import {
-  MapPin, Dollar, Calendar, Globe, Briefcase, FileText, CheckCircle, XCircle,
-  Building, User, Mail, Phone, Linkedin, Code, Heart, BookOpen, Star, ArrowRight,
+  MapPin, Dollar, Calendar, Globe, Briefcase, FileText, CheckCircle,
+  Building, User, Mail, Phone, Linkedin, Code, BookOpen, Star, ArrowRight,
   Upload, AlertCircle, Zap, Award, Lightbulb, Target
 } from '../components/Icons';
 import { jobsAPI, applicationsAPI, uploadAPI, aiAPI, API_BASE_URL } from '../services/api';

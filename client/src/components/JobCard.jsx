@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Briefcase, Globe, ArrowRight, Clock } from './Icons';
+import { MapPin, Briefcase, ArrowRight, Clock } from './Icons';
 
 const JobCard = ({ job, index = 0 }) => {
   const initials = (name) =>

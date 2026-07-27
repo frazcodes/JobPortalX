@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import { authAPI, uploadAPI, aiAPI } from '../services/api';
 import { getUser, updateUser } from '../services/auth';
-import { User, Mail, Briefcase, Code, Upload, CheckCircle, AlertCircle, Camera, FileText, Zap } from '../components/Icons';
+import { User, Mail, Briefcase, Upload, CheckCircle, AlertCircle, Camera, FileText, Zap } from '../components/Icons';
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -17,7 +17,7 @@ const ProfilePage = () => {
   });
   const [skillInput, setSkillInput] = useState('');
   const [avatarUrl, setAvatarUrl] = useState(currentUser?.avatar_url || '');
-  const [avatarFile, setAvatarFile] = useState(null);
+  const [, setAvatarFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
@@ -133,7 +133,7 @@ const ProfilePage = () => {
       if (avatarUrl) data.avatar_url = avatarUrl;
       if (resumeUrl) data.resume_url = resumeUrl;
 
-      const res = await authAPI.updateProfile(data);
+      await authAPI.updateProfile(data);
       updateUser({
         ...currentUser,
         name: form.name,

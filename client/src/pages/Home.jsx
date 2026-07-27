@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import JobCard from '../components/JobCard';
 import AnimatedSection from '../components/AnimatedSection';
@@ -68,7 +68,22 @@ const Home = () => {
     search: '', location: '', employment_type: '', remote: false, category: '',
   });
 
-  useEffect(() => { fetchJobs(); }, [filters]);
+  const fetchJobs = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params = {};
+      if (filters.search) params.search = filters.search;
+      if (filters.location) params.location = filters.location;
+      if (filters.employment_type) params.employment_type = filters.employment_type;
+      if (filters.remote) params.remote = true;
+      if (filters.category) params.search = filters.category;
+      const res = await jobsAPI.getAll(params);
+      setJobs(res.data);
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  }, [filters]);
+
+  useEffect(() => { fetchJobs(); }, [fetchJobs]);
 
   useEffect(() => {
     const current = TYPING_WORDS[typingIndex];
@@ -85,21 +100,6 @@ const Home = () => {
     }
     return () => clearTimeout(timeout);
   }, [typingText, deleting, typingIndex]);
-
-  const fetchJobs = async () => {
-    try {
-      setLoading(true);
-      const params = {};
-      if (filters.search) params.search = filters.search;
-      if (filters.location) params.location = filters.location;
-      if (filters.employment_type) params.employment_type = filters.employment_type;
-      if (filters.remote) params.remote = true;
-      if (filters.category) params.search = filters.category;
-      const res = await jobsAPI.getAll(params);
-      setJobs(res.data);
-    } catch (err) { console.error(err); }
-    finally { setLoading(false); }
-  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
