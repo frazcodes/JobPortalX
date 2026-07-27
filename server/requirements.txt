@@ -12,3 +12,4 @@ email-validator
 python-dotenv
 httpx
 pdfminer.six
+bcrypt

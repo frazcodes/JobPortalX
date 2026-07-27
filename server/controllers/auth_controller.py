@@ -1,4 +1,4 @@
-import hashlib, secrets, base64
+import hashlib, secrets, base64, bcrypt
 from fastapi import HTTPException, status
 from database import Database
 from models.user import UserModel, UserCreate, UserResponse
@@ -12,6 +12,8 @@ def _hash_password(password: str) -> str:
 
 def _verify_password(password: str, stored: str) -> bool:
     try:
+        if stored.startswith("$2b$") or stored.startswith("$2a$"):
+            return bcrypt.checkpw(password.encode(), stored.encode())
         if stored.startswith("$"):
             parts = stored.split("$")
             if len(parts) >= 5 and parts[1] == "pbkdf2-sha256":

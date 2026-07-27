@@ -1,10 +1,8 @@
-import hashlib, base64
 from fastapi import APIRouter, Depends, HTTPException, status
-from controllers.auth_controller import AuthController, _verify_password
+from controllers.auth_controller import AuthController
 from models.user import UserCreate, UserLogin, UserResponse, UserProfileUpdate
 from middleware.auth import create_access_token, get_current_user
 from datetime import timedelta
-from database import Database
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -12,30 +10,6 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 async def register(user_data: UserCreate):
     user = await AuthController.register(user_data)
     return user
-
-@router.get("/debug-admin")
-async def debug_admin():
-    db = Database.get_db()
-    admin = await db.users.find_one({"role": "admin"})
-    if not admin:
-        return {"error": "No admin user found in DB"}
-    stored = admin["password"]
-    info = {
-        "admin_exists": True,
-        "email": admin["email"],
-        "hash_prefix": stored[:25],
-        "hash_suffix": stored[-10:],
-        "format": "passlib_old" if stored.startswith("$") else "new_hashlib",
-    }
-    try:
-        info["verify_admin123"] = _verify_password("admin123", stored)
-    except Exception as e:
-        info["verify_error"] = str(e)
-    try:
-        info["verify_wrong"] = _verify_password("wrongpass", stored)
-    except Exception as e:
-        info["verify_wrong_error"] = str(e)
-    return info
 
 @router.post("/login")
 async def login(user_data: UserLogin):
