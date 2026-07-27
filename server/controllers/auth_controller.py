@@ -1,4 +1,4 @@
-import hashlib, secrets
+import hashlib, secrets, base64
 from fastapi import HTTPException, status
 from database import Database
 from models.user import UserModel, UserCreate, UserResponse
@@ -13,8 +13,17 @@ def _hash_password(password: str) -> str:
 def _verify_password(password: str, stored: str) -> bool:
     try:
         if stored.startswith("$"):
-            from passlib.hash import pbkdf2_sha256 as verifier
-            return verifier.verify(password, stored)
+            parts = stored.split("$")
+            if len(parts) >= 5 and parts[1] == "pbkdf2-sha256":
+                rounds = int(parts[2])
+                salt = parts[3]
+                raw = parts[4]
+                if len(raw) % 4:
+                    raw += "=" * (4 - len(raw) % 4)
+                raw = raw.replace(".", "+")
+                key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), rounds)
+                return key == base64.b64decode(raw.encode())
+            return False
         salt, key_hex = stored.split("$", 1)
         key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000)
         return key.hex() == key_hex
