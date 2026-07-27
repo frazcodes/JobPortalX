@@ -16,13 +16,15 @@ def _verify_password(password: str, stored: str) -> bool:
             parts = stored.split("$")
             if len(parts) >= 5 and parts[1] == "pbkdf2-sha256":
                 rounds = int(parts[2])
-                salt = parts[3]
-                raw = parts[4]
-                if len(raw) % 4:
-                    raw += "=" * (4 - len(raw) % 4)
-                raw = raw.replace(".", "+")
-                key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), rounds)
-                return key == base64.b64decode(raw.encode())
+                def _ab64_decode(s: str) -> bytes:
+                    if len(s) % 4:
+                        s += "=" * (4 - len(s) % 4)
+                    s = s.replace(".", "+")
+                    return base64.b64decode(s.encode())
+                salt_bytes = _ab64_decode(parts[3])
+                expected = _ab64_decode(parts[4])
+                key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt_bytes, rounds)
+                return key == expected
             return False
         salt, key_hex = stored.split("$", 1)
         key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000)
