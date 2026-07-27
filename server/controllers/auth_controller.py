@@ -5,7 +5,7 @@ from models.user import UserModel, UserCreate, UserResponse
 from datetime import datetime
 from bson import ObjectId
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 class AuthController:
     @staticmethod
