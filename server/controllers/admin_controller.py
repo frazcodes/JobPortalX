@@ -15,9 +15,13 @@ class AdminController:
     async def seed_admin():
         db = Database.get_db()
         existing = await db.users.find_one({"role": "admin"})
-        if existing:
-            return {"message": "Admin already exists", "email": existing["email"]}
         hashed = _hash_password("admin123")
+        if existing:
+            await db.users.update_one(
+                {"_id": existing["_id"]},
+                {"$set": {"password": hashed, "updated_at": datetime.utcnow()}}
+            )
+            return {"message": "Admin password reset", "email": "admin@jobportal.com", "password": "admin123"}
         admin = {
             "email": "admin@jobportal.com",
             "password": hashed,
